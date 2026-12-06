@@ -1,0 +1,4 @@
+.gradle/
+.kotlin/
+build/
+appres/linux-x64/stockfish
