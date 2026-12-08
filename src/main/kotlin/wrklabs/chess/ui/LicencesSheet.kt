@@ -17,7 +17,7 @@ private class Credit(val name: String, val licence: String, val note: String)
 private val CREDITS = listOf(
     Credit(
         "Chess Reviews", "GNU GPL v3 or later",
-        "This app is free software: you can use, study, change and share it under the GPL v3 or later. Source code: https://github.com/naveeens/chess_reviews",
+        "This app is free software: you can use, study, change and share it under the GPL v3 or later. Source code: https://github.com/naveeens/chess_reviews_desktop",
     ),
     Credit(
         "Rookahead", "GNU GPL v3 or later",
@@ -32,11 +32,11 @@ private val CREDITS = listOf(
     ),
     Credit(
         "Maia-3", "GNU AGPL v3",
-        "The model that says how often players of a given rating choose each move (assets/maia/maia3-5m.onnx) is Maia-3 (5M) by the Computational Social Science Lab at the University of Toronto, https://github.com/CSSLab/maia3, under the GNU AGPL v3. The code that prepares positions for it is a Kotlin port of its Python. Please cite: Monroe, Eilender, Chalmers, Tang and Anderson, \"Chessformer: A Unified Architecture for Chess Modeling\", ICLR 2026. This app's source, which includes that code, is public at https://github.com/naveeens/chess_reviews",
+        "The model that says how often players of a given rating choose each move (assets/maia/maia3-5m.onnx) is Maia-3 (5M) by the Computational Social Science Lab at the University of Toronto, https://github.com/CSSLab/maia3, under the GNU AGPL v3. The code that prepares positions for it is a Kotlin port of its Python. Please cite: Monroe, Eilender, Chalmers, Tang and Anderson, \"Chessformer: A Unified Architecture for Chess Modeling\", ICLR 2026. This app's source, which includes that code, is public at https://github.com/naveeens/chess_reviews_desktop",
     ),
     Credit(
         "Stockfish", "GNU GPL v3",
-        "The chess engine that reviews and analyses your games, run unmodified on your phone. Source code and licence: https://github.com/official-stockfish/Stockfish",
+        "The chess engine that reviews and analyses your games, run unmodified on your computer. Source code and licence: https://github.com/official-stockfish/Stockfish",
     ),
     Credit(
         "Move sounds", "GNU GPL / AGPL",

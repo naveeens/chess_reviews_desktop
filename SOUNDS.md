@@ -1,6 +1,6 @@
 # Sounds
 
-The move, capture, game-end, puzzle-solved and puzzle-failed sounds in `app/src/main/res/raw/` (`snd_*.mp3`) are
+The move, capture, game-end, puzzle-solved and puzzle-failed sounds in `src/main/resources/res/raw/` (`snd_*.mp3`) are
 the **Standard** set from Lichess's mobile app:
 https://github.com/lichess-org/mobile/tree/main/assets/sounds/standard
 

@@ -2,3 +2,4 @@
 .kotlin/
 build/
 appres/linux-x64/stockfish
+__pycache__/

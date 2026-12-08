@@ -10,20 +10,20 @@ option) any later version. It is distributed without any warranty; see LICENSE.
 
 Portions are derived from Rookahead (https://github.com/rookahead/rookahead), copyright its authors
 (bijoyv9 and contributors), licensed under the GNU GPL v3 or later:
-  - the move classifier (app/src/main/java/wrklabs/chess/classifier/) is a Kotlin port of Rookahead's
-    src/lib/classify.ts, with verdict names and Android-specific changes;
+  - the move classifier (src/main/kotlin/wrklabs/chess/classifier/) is a Kotlin port of Rookahead's
+    src/lib/classify.ts, with verdict names and changes for this app;
   - the mistake puzzles in Train follow Rookahead's src/lib/mistakes.ts;
 
 The original copyright notices are kept in the ported source files. The colours, typefaces and visual
 design of Chess Reviews are its own.
 
-The board-from-picture feature (app/src/main/java/wrklabs/chess/scan/: BoardFinder, Tiles, Placement and
+The board-from-picture feature (src/main/kotlin/wrklabs/chess/scan/: BoardFinder, Tiles, Placement and
 BoardReader) is a Kotlin port, with changes, of fenshot (https://github.com/scoriiu/fenshot), copyright
 SORTINO LABS S.R.L. (kibitzo.com), which in turn builds on tensorflow_chessbot
 (https://github.com/Elucidation/tensorflow_chessbot), copyright Sameer Ansari. The test pictures in
-app/src/test/shared/scan/ come from their tests. Both projects are licensed under the MIT licence; the text
+src/test/resources/scan/ come from their tests. Both projects are licensed under the MIT licence; the text
 follows, with each project's copyright line. The square-reading model in the app
-(app/src/main/assets/scan/tiles.onnx) is not from either of them: it was trained for this app.
+(src/main/resources/assets/scan/tiles.onnx) is not from either of them: it was trained for this app.
 
 ----- MIT licence of fenshot and of tensorflow_chessbot -----
 MIT License
@@ -51,11 +51,11 @@ SOFTWARE.
 ----- end of the MIT licence -----
 
 Bundled third-party material:
-  - Maia-3 (5M), app/src/main/assets/maia/maia3-5m.onnx: https://github.com/CSSLab/maia3, Computational
+  - Maia-3 (5M), src/main/resources/assets/maia/maia3-5m.onnx: https://github.com/CSSLab/maia3, Computational
     Social Science Lab, University of Toronto, GNU AGPL v3. The input encoding and move numbering in
-    app/src/main/java/wrklabs/chess/maia/ are a Kotlin port of its Python code. Please cite Monroe,
+    src/main/kotlin/wrklabs/chess/maia/ are a Kotlin port of its Python code. Please cite Monroe,
     Eilender, Chalmers, Tang and Anderson, "Chessformer: A Unified Architecture for Chess Modeling",
-    ICLR 2026. The full source of this app is public at https://github.com/naveeens/chess_reviews.
+    ICLR 2026. The full source of this app is public at https://github.com/naveeens/chess_reviews_desktop.
   - Stockfish: GNU GPL v3, https://github.com/official-stockfish/Stockfish
   - Move sounds: Lichess mobile app "Standard" set, GPL/AGPL, see SOUNDS.md
   - Chess pieces: cburnett set by Colin M. L. Burnett (GPL v2+ / BSD / GFDL), offered as a choice in Settings.
@@ -64,4 +64,6 @@ Bundled third-party material:
   - Puzzles (Lichess puzzle database) and opening names (lichess-org/chess-openings): CC0
   - DM Sans, JetBrains Mono: SIL Open Font License 1.1
   - Roboto Slab: Apache License 2.0
-  - AndroidX, Jetpack Compose, Kotlin, kotlinx: Apache License 2.0
+  - Compose Multiplatform, Kotlin, kotlinx: Apache License 2.0
+  - sqlite-jdbc: Apache License 2.0; ONNX Runtime: MIT; JSON-java: public domain
+  - JLayer (MP3 decoding): GNU LGPL 2.1

@@ -1,7 +1,11 @@
 # Chess Reviews — Linux desktop
 
-A Linux desktop build of the Android app in `~/wrklabs/native_apps/chess_reviews`, for personal use. It is the same
-Kotlin + Compose code running on Compose Desktop (JVM). Pro is always unlocked and there is no Play Billing.
+Review your Chess.com and Lichess games with Stockfish, train on your mistakes, solve puzzles, learn openings and play
+Maia, on the Linux desktop. This is the desktop build of the Android app
+([naveeens/chess_reviews](https://github.com/naveeens/chess_reviews)): the same Kotlin + Compose code running on
+Compose Desktop (JVM), with a desktop layout and keyboard shortcuts. Everything is unlocked and there is no billing.
+
+Free software under the GPL v3 or later; see [Licence](#licence).
 
 ## Run / install
 
@@ -17,6 +21,10 @@ Kotlin + Compose code running on Compose Desktop (JVM). Pro is always unlocked a
 Stockfish 19 (official `stockfish-linux-x86-64-universal`) is in `appres/linux-x64/stockfish` (not in git, 100 MB) and is
 bundled into the package. Lookup order: bundled → `$CHESS_STOCKFISH` → `stockfish` on `PATH` → `/usr/games/stockfish`.
 Desktop uses up to 8 threads and 256 MB hash.
+
+Stockfish is not in this repository. To build the package from a fresh clone, download Stockfish for Linux x86-64 from
+https://stockfishchess.org/download/ and save the binary as `appres/linux-x64/stockfish` (executable). To only run from
+source, a `stockfish` on `PATH` (e.g. `sudo apt install stockfish`) is enough.
 
 ## Desktop layout
 
@@ -175,4 +183,7 @@ Reviews made under an older grading (`RULES_VERSION`) are left out until they ar
   Piece sets: `settings/AppSettings.kt` (`PieceSet`), `ui/PieceDrawable.kt`, `ui/SettingsScreen.kt` (picker),
   `ui/MainScreen.kt`, `Graph.kt`; new: `tools/pieces.py`, `res/drawable/ic_piece_*.xml`.
 
-Licence: GPL-3.0-or-later, as the Android app (see `LICENSE`, `NOTICE`, `SOUNDS.md`).
+## Licence
+
+GPL-3.0-or-later, as the Android app. See `LICENSE`, and `NOTICE` and `SOUNDS.md` for the code and material this app
+builds on (Rookahead, fenshot and tensorflow_chessbot, Maia-3, Stockfish, the Lichess sounds, puzzles and openings).
