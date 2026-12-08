@@ -196,7 +196,8 @@ class BatchReviewer(context: Context, private val games: GameRepository, private
     }
 
     private suspend fun reviewOne(item: BatchItem): Outcome {
-        val g = item.game
+        // The list reads games without their PGN: it is read here, by its key.
+        val g = item.game.let { if (it.pgn.isEmpty()) it.copy(pgn = wrklabs.chess.Graph.imported.pgn(it.key).orEmpty()) else it }
         // Reviewed since it was queued (opened on its own, or in an earlier batch) with the current grading: nothing to do.
         val saved = games.getGameWithMoves(g.key)
         if (saved != null && (saved.first.rules ?: 0) >= ReviewService.VERSION && saved.second.isNotEmpty()) return Outcome.Skipped

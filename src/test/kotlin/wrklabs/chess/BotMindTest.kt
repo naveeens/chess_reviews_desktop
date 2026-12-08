@@ -58,8 +58,15 @@ class BotMindTest {
         override suspend fun remove(key: String) { m.remove(key) }
     }
 
+    private class MemShelf : wrklabs.chess.play.PlayedGames {
+        val m = linkedMapOf<String, ImportedGame>()
+        override suspend fun played() = m.values.sortedByDescending { it.date }
+        override suspend fun putPlayed(g: ImportedGame) { m[g.key] = g }
+        override suspend fun clearPlayed() { m.clear() }
+    }
+
     @Test fun theStoreKeepsTheActiveGameResultsLevelAndGames() = runBlocking {
-        val store = PlayStore(MemKv())
+        val store = PlayStore(MemKv(), MemShelf())
         assertNull(store.active()); assertNull(store.level()); assertTrue(store.results().isEmpty())
         val rec = PlayRecord("fen", listOf("e2e4", "e7e5"), true, 1500, 1480, 123L, takebacks = 1, hints = 2, auto = true)
         store.saveActive(rec); assertEquals(rec, store.active())

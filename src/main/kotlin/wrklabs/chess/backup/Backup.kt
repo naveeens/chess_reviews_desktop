@@ -47,7 +47,7 @@ object Backup {
      * The tables each database version added, so a backup from a newer app can still be read by an older one: a version
      * this app doesn't have only added tables it never reads, and they are dropped. A version not listed can't be read.
      */
-    private val ADDED_TABLES = mapOf(5 to listOf("answer"))
+    private val ADDED_TABLES = mapOf(5 to listOf("answer"), 6 to listOf("imported"), 7 to emptyList())
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -171,6 +171,9 @@ object Backup {
                 }
                 db.version = mine
             }
+            // A backup from the phone has no answer table (the dashboard's history): an empty one, so the dashboard opens.
+            db.execSQL("CREATE TABLE IF NOT EXISTS answer (id INTEGER PRIMARY KEY AUTOINCREMENT, card TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL, solved INTEGER NOT NULL)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_answer_at ON answer (at)")
             val games = count(db, "game")
             val cards = count(db, "card")
             db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }

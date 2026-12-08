@@ -235,7 +235,9 @@ class ReviewViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /** Opens a game: its saved review if it has one, else a review is started when the settings say so. */
-    fun open(game: ImportedGame, me: String) {
+    fun open(listed: ImportedGame, me: String) {
+        // The list reads games without their PGN: it is read here, one row by its key.
+        val game = if (listed.pgn.isEmpty()) listed.copy(pgn = Graph.imported.pgnNow(listed.key).orEmpty()) else listed
         reviewJob?.cancel()
         liveJob?.cancel()
         replyJob?.cancel()

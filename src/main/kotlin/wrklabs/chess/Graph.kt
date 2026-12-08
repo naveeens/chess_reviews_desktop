@@ -33,6 +33,8 @@ object Graph {
         private set
     lateinit var maia: MaiaEngine
         private set
+    lateinit var imported: wrklabs.chess.db.ImportedRepository
+        private set
     /** Reviews many games in the background, with a Stockfish of its own. */
     lateinit var batch: wrklabs.chess.review.BatchReviewer
         private set
@@ -59,7 +61,8 @@ object Graph {
         batch = wrklabs.chess.review.BatchReviewer(app, games, kv, settings)
         maia = MaiaEngine(app)
         scanner = wrklabs.chess.scan.BoardScanner(app)
-        play = wrklabs.chess.play.PlayStore(kv)
+        imported = wrklabs.chess.db.ImportedRepository(db)
+        play = wrklabs.chess.play.PlayStore(kv, imported)
         pro = ProAccess(app)
         wrklabs.chess.sound.SoundPlayer.init(app)
         ready = true

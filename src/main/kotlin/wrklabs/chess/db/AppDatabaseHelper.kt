@@ -8,7 +8,7 @@ class AppDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_N
 
     companion object {
         const val DATABASE_NAME = "chess_reviews.db"
-        const val DATABASE_VERSION = 5
+        const val DATABASE_VERSION = 7
 
         @Volatile
         private var instance: AppDatabaseHelper? = null
@@ -117,6 +117,7 @@ class AppDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_N
             createPuzzleTable(db)
             createNoteTable(db)
             createAnswerTable(db)
+            createImportedTable(db)
 
             db.setTransactionSuccessful()
         } finally {
@@ -134,10 +135,48 @@ class AppDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_N
         if (oldVersion < 3) createPuzzleTable(db)
         if (oldVersion < 4) createNoteTable(db)
         if (oldVersion < 5) { createAnswerTable(db); backfillAnswers(db) }
+        // 6 and 7 came from the phone: the games as rows rather than JSON in kv, then each game's number of moves.
+        if (oldVersion < 6) {
+            createImportedTable(db)
+            ImportedRepository.moveFromKv(db)
+        }
+        if (oldVersion < 7) {
+            if (oldVersion == 6) db.execSQL("ALTER TABLE imported ADD COLUMN moves INTEGER")
+            ImportedRepository.moveMaiaFromKv(db)
+            ImportedRepository.fillMoves(db)
+            // A database from the phone has no answer table: the phone never had one.
+            createAnswerTable(db)
+        }
+    }
+
+    /**
+     * Version 6: the games brought in from Chess.com and Lichess, a row each. Until 6 they were kept as JSON in kv, in
+     * chunks of a hundred, all written again whenever one game came in.
+     */
+    private fun createImportedTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS imported (
+                key TEXT PRIMARY KEY,
+                source TEXT NOT NULL,
+                white TEXT NOT NULL,
+                black TEXT NOT NULL,
+                white_rating INTEGER,
+                black_rating INTEGER,
+                result TEXT NOT NULL,
+                time_class TEXT NOT NULL,
+                pgn TEXT NOT NULL,
+                date INTEGER NOT NULL,
+                -- Version 7: how many moves the game lasted, so the list needn't read every PGN.
+                moves INTEGER
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_imported_date ON imported (date)")
     }
 
     /** Version 5: every answer to a card or puzzle (a retry is not one), for the dashboard's history. */
-    private fun createAnswerTable(db: SQLiteDatabase) {
+    fun createAnswerTable(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS answer (id INTEGER PRIMARY KEY AUTOINCREMENT, card TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL, solved INTEGER NOT NULL)")
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_answer_at ON answer (at)")
     }

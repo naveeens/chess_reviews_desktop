@@ -27,7 +27,7 @@ data class GameItem(
     val opponentRating get() = if (myColorIsWhite) game.blackRating else game.whiteRating
     val myRating get() = if (myColorIsWhite) game.whiteRating else game.blackRating
     /** How many full moves the game lasted, worked out from its PGN once. */
-    val moves: Int by lazy { countMoves(game.pgn) }
+    val moves: Int by lazy { game.moves ?: countMoves(game.pgn) }
     /** False for a game that ended before a move was made (resigned or aborted at the start): there is nothing to review. */
     val played: Boolean get() = moves > 0
     /** Not reviewed yet, and has moves to review. */
@@ -87,12 +87,13 @@ class GamesViewModel : ViewModel() {
                     users = now
                     // Only the account that changed loses its games: taking one away leaves the other's alone.
                     val keep = keepAfterAccountChange(known.values, before, now).mapTo(HashSet()) { it.key }
-                    known.keys.filter { it !in keep }.forEach { known.remove(it) }
+                    val gone = known.keys.filter { it !in keep }
+                    gone.forEach { known.remove(it) }
+                    Graph.imported.delete(gone)
                     // What was remembered of a Chess.com archive goes with the games, or a name added back later would skip its months.
                     if (before.first != now.first) listOf(before.first, now.first).filter { it.isNotEmpty() }.forEach { kv.remove("$MEMORY_PREFIX${it.lowercase()}") }
                     fetchedOnce = false
                     publish()
-                    saveCache()
                     if (s.hasAccounts) refresh()
                 }
             }
@@ -117,7 +118,8 @@ class GamesViewModel : ViewModel() {
             // Each month or hundred games shows up in the list as it arrives.
             val take = { batch: List<ImportedGame> ->
                 batch.forEach { known[it.key] = it }
-                viewModelScope.launch { publish() }
+                // Each batch is kept as it comes: only the new games are written, so an interrupted import keeps what it got.
+                viewModelScope.launch { Graph.imported.put(batch); publish() }
                 Unit
             }
             val chesscomSince = newest("chesscom")
@@ -135,7 +137,6 @@ class GamesViewModel : ViewModel() {
                 runCatching { OnlineFetcher.fetchLichessGames(lichess, lichessSince, take) }.onFailure { errors += message(it) }
             }
             for (job in jobs) job()
-            saveCache()
             fetchedOnce = true
             publish()
             _state.value = _state.value.copy(loading = false, error = errors.firstOrNull())
@@ -156,27 +157,12 @@ class GamesViewModel : ViewModel() {
         _state.value = _state.value.copy(items = items, ready = items.isNotEmpty() || fetchedOnce || !(chesscom.isNotEmpty() || lichess.isNotEmpty()))
     }
 
-    // The list is kept in chunks: one database row can't be read back if it grows past a couple of megabytes.
+    /** The games held, a row each, read without their PGN (opening a game reads it). */
     private suspend fun loadCache() {
-        val chunks = kv.get(CHUNKS_KEY)?.toIntOrNull() ?: return
-        for (i in 0 until chunks) {
-            val games = kv.get("$CHUNK_PREFIX$i")?.let { runCatching { json.decodeFromString(serializer, it) }.getOrNull() } ?: continue
-            games.forEach { known[it.key] = it }
-        }
-    }
-
-    private suspend fun saveCache() {
-        val (chesscom, lichess) = users
-        // Only games of the accounts now set up are kept.
-        val all = known.values.filter { (it.source == "chesscom" && chesscom.isNotEmpty()) || (it.source == "lichess" && lichess.isNotEmpty()) }.sortedByDescending { it.date }.chunked(CHUNK)
-        all.forEachIndexed { i, chunk -> kv.set("$CHUNK_PREFIX$i", json.encodeToString(serializer, chunk)) }
-        kv.set(CHUNKS_KEY, all.size.toString())
+        Graph.imported.all().forEach { if (it.source != wrklabs.chess.play.PlayStore.SOURCE) known[it.key] = it }
     }
 
     private companion object {
-        const val CHUNK = 100
-        const val CHUNKS_KEY = "games.imported.v2.chunks"
-        const val CHUNK_PREFIX = "games.imported.v2."
         // v2: the v1 memories could be out of step with the games held (see keepAfterAccountChange), so they are not trusted.
         const val MEMORY_PREFIX = "games.chesscom.archives.v2."
     }
